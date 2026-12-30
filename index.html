@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PHOTON BLASTER: Thắp Sáng Trạm Vũ Trụ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts supporting Vietnamese diacritics -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-space: #0B0F19;
+      --neon-purple: #A855F7;
+      --neon-cyan: #06B6D4;
+      --energy-yellow: #FACC15;
+      --danger-red: #EF4444;
+      --success-green: #10B981;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background-color: var(--bg-space);
+      color: #F8FAFC;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Animated Nebula Background */
+    .nebula-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 45% at 15% 20%, rgba(168, 85, 247, 0.16), transparent 65%),
+        radial-gradient(ellipse 55% 45% at 85% 75%, rgba(6, 182, 212, 0.14), transparent 65%),
+        radial-gradient(ellipse 40% 30% at 50% 50%, rgba(250, 204, 21, 0.05), transparent 60%),
+        #0B0F19;
+      pointer-events: none;
+    }
+
+    /* Glassmorphism Panel */
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .glass-panel-cyan {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      box-shadow: 0 0 24px rgba(6, 182, 212, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Neon Text & Glows */
+    .text-glow-cyan {
+      text-shadow: 0 0 16px rgba(6, 182, 212, 0.7), 0 0 32px rgba(6, 182, 212, 0.35);
+    }
+
+    .text-glow-purple {
+      text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 36px rgba(168, 85, 247, 0.35);
+    }
+
+    .btn-neon-primary {
+      background: linear-gradient(135deg, #9333EA 0%, #06B6D4 100%);
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.45), 0 0 12px rgba(6, 182, 212, 0.35);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    }
+
+    .btn-neon-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 0 32px rgba(168, 85, 247, 0.7), 0 0 20px rgba(6, 182, 212, 0.55);
+    }
+
+    .btn-neon-primary:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* Answer Buttons */
+    .answer-btn {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      transition: all 0.18s ease;
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      background: rgba(51, 65, 85, 0.85);
+      border-color: rgba(6, 182, 212, 0.7);
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .answer-btn.correct {
+      background: rgba(16, 185, 129, 0.22) !important;
+      border-color: #10B981 !important;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.38) !important;
+      color: #ECFDF5 !important;
+    }
+
+    .answer-btn.wrong {
+      background: rgba(239, 68, 68, 0.22) !important;
+      border-color: #EF4444 !important;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.35) !important;
+      color: #FEF2F2 !important;
+    }
+
+    .answer-btn.reveal-correct {
+      background: rgba(6, 182, 212, 0.2) !important;
+      border-color: #06B6D4 !important;
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.35) !important;
+    }
+
+    /* Screen Shake Animation for Wrong Answer */
+    @keyframes shakeScreen {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-6px, 2px); }
+      30% { transform: translate(6px, -2px); }
+      45% { transform: translate(-5px, -1px); }
+      60% { transform: translate(5px, 1px); }
+      75% { transform: translate(-2px, 0); }
+      90% { transform: translate(2px, 0); }
+    }
+
+    .shake-active {
+      animation: shakeScreen 0.42s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    /* Pulse Floating Animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .float-slow {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+
+    /* Canvas Wrapper */
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="relative select-none">
+
+  <!-- Animated Space & Nebula Backdrop -->
+  <div class="nebula-bg"></div>
+  <canvas id="starfield-canvas" class="fixed inset-0 z-0 pointer-events-none"></canvas>
+
+  <!-- Main App Container (natural scroll if viewport is short) -->
+  <div id="app-shell" class="relative z-10 w-full min-h-[100dvh] flex flex-col justify-between p-3 sm:p-5 max-w-5xl mx-auto">
+
+    <!-- ==================== GLOBAL TOP BAR ==================== -->
+    <header id="top-bar" class="flex items-center justify-between gap-2.5 shrink-0 mb-3">
+      <!-- Game Brand Mini -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-purple-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+        </div>
+        <span class="font-display font-bold text-base sm:text-lg tracking-wide text-slate-100 hidden sm:inline">
+          PHOTON <span class="text-cyan-400">BLASTER</span>
+        </span>
+      </div>
+
+      <!-- Gameplay Stats (Hidden on Start Screen) -->
+      <div id="hud-stats" class="hidden flex items-center gap-2 sm:gap-3">
+        <div class="glass-panel rounded-full px-3.5 py-1.5 flex items-center gap-1.5 text-sm sm:text-base font-semibold">
+          <span class="text-purple-400">Câu</span>
+          <span id="hud-question" class="text-white font-display">1/8</span>
+        </div>
+        <div class="glass-panel rounded-full px-3.5 py-1.5 flex items-center gap-1.5 text-sm sm:text-base font-semibold">
+          <span class="text-cyan-400">Điểm</span>
+          <span id="hud-score" class="text-white font-display">0</span>
+        </div>
+        <div class="glass-panel rounded-full px-3.5 py-1.5 flex items-center gap-1.5 text-sm sm:text-base font-semibold border-yellow-400/40">
+          <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
+          </svg>
+          <span id="hud-energy" class="text-yellow-300 font-display">0%</span>
+        </div>
+      </div>
+
+      <!-- Sound Toggle Button -->
+      <button id="sound-toggle" aria-label="Bật/tắt âm thanh" class="glass-panel rounded-full p-2.5 sm:px-4 sm:py-2 flex items-center gap-2 text-sm font-semibold text-slate-200 hover:border-cyan-400/60 transition cursor-pointer">
+        <svg id="sound-icon-on" class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+        </svg>
+        <svg id="sound-icon-off" class="w-5 h-5 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+        </svg>
+        <span id="sound-label" class="hidden sm:inline">Âm thanh</span>
+      </button>
+    </header>
+
+    <!-- ==================== 1. START SCREEN ==================== -->
+    <main id="screen-start" class="flex-1 flex flex-col items-center justify-center text-center px-2 py-4">
+      <div class="glass-panel rounded-3xl p-6 sm:p-11 max-w-2xl w-full border-purple-500/35 animate-fade-up relative overflow-hidden">
+        <!-- Decorative Corner Glows -->
+        <div class="absolute -top-16 -left-16 w-40 h-40 bg-purple-600/25 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-16 -right-16 w-40 h-40 bg-cyan-500/25 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- Floating Icon Badge -->
+        <div class="float-slow inline-flex items-center justify-center w-18 h-18 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-purple-600/30 to-cyan-500/30 border border-cyan-400/50 mb-4 shadow-lg shadow-purple-500/20">
+          <svg class="w-10 h-10 sm:w-12 sm:h-12 text-cyan-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+        </div>
+
+        <div class="inline-block px-4 py-1.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-300 text-xs sm:text-sm font-semibold tracking-wider uppercase mb-3">
+          Nhiệm vụ Vật lý Lượng tử • 8 Thử thách
+        </div>
+
+        <h1 class="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-white text-glow-purple leading-tight">
+          PHOTON <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400 text-glow-cyan">BLASTER</span>
+        </h1>
+        <p class="font-display text-xl sm:text-3xl font-semibold text-yellow-300 mt-2">
+          Thắp Sáng Trạm Vũ Trụ
+        </p>
+
+        <p class="text-slate-200 text-base sm:text-lg mt-5 max-w-xl mx-auto leading-relaxed">
+          Trạm vũ trụ đang cạn kiệt năng lượng! Hãy vận dụng kiến thức về <strong class="text-cyan-300">Hiệu ứng Quang điện &amp; Hạt Photon</strong> để bắn chùm sáng kích hoạt tấm kim loại, đánh bật electron và nạp đầy <strong class="text-yellow-300">100% pin năng lượng</strong>.
+        </p>
+
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button id="btn-start" class="btn-neon-primary w-full sm:w-auto px-9 py-4 rounded-2xl font-display font-bold text-lg sm:text-xl text-white tracking-wide flex items-center justify-center gap-2.5 cursor-pointer">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/>
+            </svg>
+            Khởi động lò phản ứng
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== 2. GAMEPLAY SCREEN ==================== -->
+    <main id="screen-game" class="hidden flex-1 flex flex-col gap-3.5 sm:gap-4 min-h-0 pb-2">
+
+      <!-- UPPER HALF: Interactive Photoelectric Simulation Canvas -->
+      <section class="glass-panel-cyan rounded-2xl relative h-[220px] sm:h-[260px] shrink-0 overflow-hidden">
+        <!-- Mini Labels Overlay -->
+        <div class="absolute top-2.5 left-3.5 z-10 flex items-center gap-2 text-xs sm:text-sm font-bold text-cyan-300 uppercase tracking-wider pointer-events-none">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+          Mô phỏng Quang điện
+        </div>
+        <div id="sim-status-badge" class="absolute top-2.5 right-3.5 z-10 px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-900/85 border border-slate-600/50 text-slate-200 pointer-events-none transition-all">
+          Sẵn sàng khai hỏa
+        </div>
+
+        <canvas id="sim-canvas"></canvas>
+
+        <!-- Inline Feedback Banner (overlays bottom of simulation cleanly when answered) -->
+        <div id="feedback-overlay" class="hidden absolute inset-x-2.5 bottom-2.5 sm:inset-x-3.5 sm:bottom-3.5 z-20 glass-panel rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-fade-up border">
+          <div class="flex items-start gap-3 min-w-0">
+            <div id="feedback-icon" class="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center mt-0.5"></div>
+            <div class="min-w-0">
+              <div id="feedback-title" class="text-sm sm:text-base font-bold leading-snug"></div>
+              <p id="feedback-text" class="text-sm sm:text-[15px] text-slate-100 mt-1 leading-snug"></p>
+            </div>
+          </div>
+          <button id="btn-next" class="shrink-0 w-full sm:w-auto px-5 py-2.5 rounded-xl font-display font-bold text-sm sm:text-base text-white bg-gradient-to-r from-purple-600 to-cyan-500 hover:brightness-110 transition shadow-md cursor-pointer flex items-center justify-center gap-1.5">
+            <span id="btn-next-label">Câu tiếp theo</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- LOWER HALF: Question Card & 4 Shuffled Answers -->
+      <section class="glass-panel rounded-2xl p-4 sm:p-6 flex-1 flex flex-col justify-between min-h-0">
+        <!-- Question Progress Bar -->
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-3.5 sm:mb-4 shrink-0">
+          <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-purple-500 via-cyan-400 to-yellow-400 transition-all duration-500 ease-out" style="width: 12.5%"></div>
+        </div>
+
+        <!-- Question Text -->
+        <div class="mb-4 sm:mb-5 shrink-0">
+          <h2 id="question-text" class="text-[1.1rem] sm:text-[1.35rem] font-bold text-white leading-relaxed">
+            Đang tải câu hỏi...
+          </h2>
+        </div>
+
+        <!-- 4 Answer Buttons Grid -->
+        <div id="answers-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5 mt-auto">
+          <!-- Dynamically populated by JS -->
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== 3. SUMMARY / END SCREEN ==================== -->
+    <main id="screen-end" class="hidden flex-1 flex flex-col items-center justify-center text-center px-2 py-4">
+      <div class="glass-panel rounded-3xl p-6 sm:p-10 max-w-lg w-full border-cyan-400/40 animate-fade-up relative overflow-hidden">
+        <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-56 h-56 bg-yellow-400/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="text-sm font-bold uppercase tracking-widest text-cyan-400 mb-2">Báo cáo Lò phản ứng</div>
+
+        <!-- Rank Badge -->
+        <div id="end-rank-icon" class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-yellow-400/25 to-purple-500/25 border border-yellow-400/50 flex items-center justify-center mb-3 shadow-lg shadow-yellow-400/15">
+          <svg class="w-11 h-11 text-yellow-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+          </svg>
+        </div>
+
+        <h2 id="end-rank-title" class="font-display text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-cyan-300 to-purple-400">
+          Bậc Thầy Lượng Tử
+        </h2>
+        <p id="end-rank-desc" class="text-slate-200 text-base sm:text-lg mt-3 leading-relaxed">
+          Xuất sắc! Bạn đã thắp sáng toàn bộ trạm vũ trụ bằng tri thức quang điện.
+        </p>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-2 gap-3.5 my-6">
+          <div class="bg-slate-900/70 border border-purple-500/30 rounded-2xl p-4">
+            <div class="text-sm text-slate-300 font-medium">Điểm số</div>
+            <div id="end-score" class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">8/8</div>
+          </div>
+          <div class="bg-slate-900/70 border border-yellow-400/35 rounded-2xl p-4">
+            <div class="text-sm text-slate-300 font-medium">Năng lượng trạm</div>
+            <div id="end-energy" class="font-display text-3xl sm:text-4xl font-bold text-yellow-300 mt-1">100%</div>
+          </div>
+        </div>
+
+        <button id="btn-restart" class="btn-neon-primary w-full py-4 rounded-2xl font-display font-bold text-lg text-white tracking-wide flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          Chơi lại
+        </button>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ==================== GAME SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------
+         1. EXACT 8 QUIZ QUESTIONS (Vietnamese)
+      --------------------------------------------------------- */
+      const RAW_QUESTIONS = [
+        {
+          q: 'Năm 1887, nhà khoa học Heinrich Hertz vô tình phát hiện hiện tượng ánh sáng làm bật các hạt điện tích ra khỏi bề mặt kim loại. Hiện tượng này được gọi là gì?',
+          correct: 'Hiệu ứng quang điện (Ánh sáng tạo ra điện)',
+          wrong: ['Hiệu ứng nhà kính', 'Hiệu ứng nam châm', 'Hiệu ứng âm thanh'],
+          explanation: '"Quang" là ánh sáng, "Điện" là dòng điện – ánh sáng chiếu vào kim loại đánh bật electron tạo ra dòng điện!'
+        },
+        {
+          q: 'Trong thí nghiệm kinh điển của Hertz, khi chiếu tia tử ngoại (UV) vào một tấm kẽm đang tích điện âm, điều gì đã xảy ra?',
+          correct: 'Các hạt electron bị ánh sáng đánh bật bay ra ngoài làm tấm kẽm mất bớt điện âm',
+          wrong: ['Tấm kẽm nóng chảy ngay lập tức', 'Tấm kẽm biến thành vàng', 'Ánh sáng bị tấm kẽm hút vào và biến mất'],
+          explanation: 'Tia tử ngoại mang đủ năng lượng đã "đá văng" các electron ra khỏi tấm kẽm!'
+        },
+        {
+          q: 'Nếu ta dùng một tấm thủy tinh dày chặn tia tử ngoại lại, không cho chiếu vào tấm kẽm nữa thì hiện tượng bật electron có xảy ra không?',
+          correct: 'Không xảy ra, vì ánh sáng yếu không đủ sức đánh bật electron',
+          wrong: ['Vẫn xảy ra bình thường', 'Electron bật ra mạnh hơn', 'Tấm thủy tinh tự phát sáng'],
+          explanation: 'Thủy tinh dày đã chặn mất tia tử ngoại giàu năng lượng, ánh sáng thường còn lại quá yếu để giải phóng electron.'
+        },
+        {
+          q: 'Theo thuyết lượng tử của Albert Einstein (giải Nobel 1921), chùm ánh sáng thực chất được tạo thành từ vô số các "gói năng lượng" siêu nhỏ bay với tốc độ ánh sáng. Các hạt này tên là gì?',
+          correct: 'Hạt Photon',
+          wrong: ['Hạt Proton', 'Hạt Neutron', 'Hạt Bụi vũ trụ'],
+          explanation: 'Einstein gọi mỗi "gói" ánh sáng rời rạc là một hạt Photon.'
+        },
+        {
+          q: 'Tưởng tượng electron nằm trong kim loại như quả bóng nằm dưới hố sâu. Nếu chiếu một ánh sáng quá yếu (năng lượng nhỏ hơn độ sâu của hố) trong suốt 10 tiếng đồng hồ thì quả bóng electron có bật lên được không?',
+          correct: 'Không bao giờ bật ra được, vì mỗi hạt ánh sáng phải đủ mạnh ngay từ đầu',
+          wrong: ['Có, chiếu càng lâu bóng càng tích đủ sức để nhảy lên', 'Có, sau 5 tiếng bóng sẽ tự nảy ra', 'Tùy thuộc vào nhiệt độ phòng'],
+          explanation: 'Electron chỉ nhận năng lượng theo kiểu "1 đối 1" từ từng hạt photon. Một photon yếu thì chiếu mãi cũng không đủ lực!'
+        },
+        {
+          q: 'Khi ánh sáng đã đủ mạnh để đánh bật electron, nếu ta bật đèn sáng hơn (tăng cường độ ánh sáng) thì điều gì sẽ xảy ra?',
+          correct: 'Số lượng electron bật ra nhiều hơn (dòng điện mạnh hơn)',
+          wrong: ['Các electron đổi sang màu đỏ', 'Electron ngừng bay ra', 'Tấm kim loại biến mất'],
+          explanation: 'Đèn sáng hơn nghĩa là có nhiều hạt photon bắn tới hơn, giúp đánh bật nhiều electron hơn trong mỗi giây!'
+        },
+        {
+          q: 'Đâu là một ứng dụng quen thuộc nhất của hiệu ứng quang điện đang giúp tạo ra điện sạch cho các hộ gia đình hiện nay?',
+          correct: 'Tấm pin năng lượng mặt trời trên mái nhà',
+          wrong: ['Bếp củi truyền thống', 'Quạt máy chạy bằng pin tiểu', 'Ấm đun nước bằng than'],
+          explanation: 'Pin mặt trời biến đổi trực tiếp ánh nắng thành dòng điện sạch mà không thải khí CO2!'
+        },
+        {
+          q: 'Thiết bị thông minh nào trong đời sống hằng ngày hoạt động dựa trên "linh kiện nhạy sáng" (quang điện trở)?',
+          correct: 'Đèn đường tự động bật khi trời tối và tắt khi trời sáng',
+          wrong: ['Chiếc gương soi trong nhà tắm', 'Chiếc đồng hồ cát', 'Chiếc nhiệt kế thủy ngân'],
+          explanation: 'Linh kiện quang điện trở "cảm nhận" được độ sáng môi trường để tự động đóng/ngắt mạch điện cho đèn đường.'
+        }
+      ];
+
+      /* ---------------------------------------------------------
+         2. WEB AUDIO API SYNTHESIZER (No external files needed)
+      --------------------------------------------------------- */
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+        }
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+        playLaser(strong = true) {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = strong ? 'sawtooth' : 'triangle';
+          osc.frequency.setValueAtTime(strong ? 920 : 320, now);
+          osc.frequency.exponentialRampToValueAtTime(strong ? 180 : 95, now + (strong ? 0.28 : 0.22));
+          gain.gain.setValueAtTime(strong ? 0.11 : 0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (strong ? 0.3 : 0.24));
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        }
+        playCorrect() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.07);
+            gain.gain.linearRampToValueAtTime(0.11, now + idx * 0.07 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.32);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.07);
+            osc.stop(now + idx * 0.07 + 0.35);
+          });
+        }
+        playWrong() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.linearRampToValueAtTime(115, now + 0.28);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.34);
+        }
+        playVictory() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const chord = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+          chord.forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, now + i * 0.09);
+            gain.gain.setValueAtTime(0.001, now + i * 0.09);
+            gain.gain.linearRampToValueAtTime(0.1, now + i * 0.09 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.65);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + i * 0.09);
+            osc.stop(now + i * 0.09 + 0.7);
+          });
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      /* ---------------------------------------------------------
+         3. STARFIELD BACKGROUND CANVAS
+      --------------------------------------------------------- */
+      const starCanvas = document.getElementById('starfield-canvas');
+      const starCtx = starCanvas.getContext('2d');
+      let stars = [];
+
+      function resizeStarfield() {
+        starCanvas.width = window.innerWidth;
+        starCanvas.height = window.innerHeight;
+        stars = [];
+        const count = Math.min(110, Math.floor((starCanvas.width * starCanvas.height) / 9000));
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * starCanvas.width,
+            y: Math.random() * starCanvas.height,
+            r: Math.random() * 1.4 + 0.4,
+            a: Math.random() * 0.7 + 0.2,
+            speed: Math.random() * 0.015 + 0.005,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function drawStarfield(time) {
+        starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+        for (const s of stars) {
+          const twinkle = 0.55 + 0.45 * Math.sin(time * s.speed + s.phase);
+          starCtx.beginPath();
+          starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          starCtx.fillStyle = `rgba(226, 232, 240, ${s.a * twinkle})`;
+          starCtx.fill();
+        }
+      }
+
+      /* ---------------------------------------------------------
+         4. INTERACTIVE PHOTOELECTRIC SIMULATION CANVAS
+      --------------------------------------------------------- */
+      const simCanvas = document.getElementById('sim-canvas');
+      const simCtx = simCanvas.getContext('2d');
+
+      const simState = {
+        width: 800,
+        height: 260,
+        beamActive: false,
+        beamType: 'correct', // 'correct' | 'wrong'
+        beamProgress: 0,
+        beamFade: 0,
+        plateFlash: 0,
+        batteryTarget: 0, // 0 to 100
+        batteryDisplay: 0,
+        electrons: [],
+        particles: [],
+        recoil: 0
+      };
+
+      function resizeSimCanvas() {
+        const parent = simCanvas.parentElement;
+        if (!parent) return;
+        const rect = parent.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        simState.width = Math.max(300, rect.width);
+        simState.height = Math.max(160, rect.height);
+        simCanvas.width = simState.width * dpr;
+        simCanvas.height = simState.height * dpr;
+        simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function getLayoutMetrics() {
+        const w = simState.width;
+        const h = simState.height;
+        return {
+          blasterX: w * 0.14,
+          blasterY: h * 0.52,
+          plateX: w * 0.56,
+          plateY: h * 0.52,
+          plateH: Math.min(115, h * 0.58),
+          batteryX: w * 0.84,
+          batteryY: h * 0.52,
+          batteryW: Math.min(72, w * 0.13),
+          batteryH: Math.min(116, h * 0.56)
+        };
+      }
+
+      function triggerSimulation(isCorrect) {
+        simState.beamActive = true;
+        simState.beamType = isCorrect ? 'correct' : 'wrong';
+        simState.beamProgress = 0;
+        simState.beamFade = 1;
+        simState.recoil = 10;
+
+        const m = getLayoutMetrics();
+        setTimeout(() => {
+          simState.plateFlash = 1;
+          if (isCorrect) {
+            spawnParticles(m.plateX, m.plateY, '#06B6D4', 18);
+            spawnParticles(m.plateX, m.plateY, '#A855F7', 12);
+            spawnElectrons(m.plateX, m.plateY, m.batteryX, m.batteryY, 10);
+          } else {
+            spawnParticles(m.plateX - 8, m.plateY, '#EF4444', 12);
+          }
+        }, 120);
+      }
+
+      function spawnParticles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 3.2 + 0.9;
+          simState.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            r: Math.random() * 3 + 1.5,
+            alpha: 1,
+            color,
+            decay: Math.random() * 0.025 + 0.018
+          });
+        }
+      }
+
+      function spawnElectrons(startX, startY, endX, endY, count) {
+        for (let i = 0; i < count; i++) {
+          simState.electrons.push({
+            t: -i * 0.075, // staggered launch
+            startX: startX + 8,
+            startY: startY + (Math.random() - 0.5) * 44,
+            ctrlX: (startX + endX) / 2,
+            ctrlY: startY - 36 - Math.random() * 30,
+            endX: endX - 10,
+            endY: endY + (Math.random() - 0.5) * 34,
+            speed: 0.022 + Math.random() * 0.01
+          });
+        }
+      }
+
+      function drawSimulation() {
+        const w = simState.width;
+        const h = simState.height;
+        const ctx = simCtx;
+        ctx.clearRect(0, 0, w, h);
+
+        // Subtle Sci-Fi Grid
+        ctx.strokeStyle = 'rgba(6, 182, 212, 0.06)';
+        ctx.lineWidth = 1;
+        const gridStep = 32;
+        for (let gx = 0; gx < w; gx += gridStep) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+        }
+        for (let gy = 0; gy < h; gy += gridStep) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+        }
+
+        const m = getLayoutMetrics();
+
+        // Smooth battery charge interpolation
+        simState.batteryDisplay += (simState.batteryTarget - simState.batteryDisplay) * 0.07;
+        if (Math.abs(simState.batteryTarget - simState.batteryDisplay) < 0.05) {
+          simState.batteryDisplay = simState.batteryTarget;
+        }
+
+        // Decay effects
+        simState.recoil *= 0.84;
+        simState.plateFlash = Math.max(0, simState.plateFlash - 0.045);
+
+        // 1. Connecting Glowing Cable (Plate -> Battery)
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(m.plateX + 8, m.plateY + m.plateH * 0.3);
+        ctx.quadraticCurveTo((m.plateX + m.batteryX) / 2, m.plateY + m.plateH * 0.55, m.batteryX - m.batteryW / 2, m.batteryY + m.batteryH * 0.25);
+        ctx.strokeStyle = simState.batteryDisplay > 0 ? 'rgba(6, 182, 212, 0.55)' : 'rgba(100, 116, 139, 0.45)';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.restore();
+
+        // 2. Draw Laser Beam if active
+        if (simState.beamActive) {
+          simState.beamProgress = Math.min(1, simState.beamProgress + 0.16);
+          if (simState.beamProgress >= 1) {
+            simState.beamFade -= 0.022;
+            if (simState.beamFade <= 0) {
+              simState.beamActive = false;
+              simState.beamFade = 0;
+            }
+          }
+          const startX = m.blasterX + 34 - simState.recoil;
+          const targetX = m.plateX - 8;
+          const currentX = startX + (targetX - startX) * simState.beamProgress;
+
+          ctx.save();
+          if (simState.beamType === 'correct') {
+            // Outer Purple Glow
+            ctx.strokeStyle = `rgba(168, 85, 247, ${0.75 * simState.beamFade})`;
+            ctx.lineWidth = 18;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(startX, m.blasterY);
+            ctx.lineTo(currentX, m.plateY);
+            ctx.stroke();
+
+            // Mid Cyan Glow
+            ctx.strokeStyle = `rgba(6, 182, 212, ${0.95 * simState.beamFade})`;
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.moveTo(startX, m.blasterY);
+            ctx.lineTo(currentX, m.plateY);
+            ctx.stroke();
+
+            // Hot White Core
+            ctx.strokeStyle = `rgba(255, 255, 255, ${simState.beamFade})`;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(startX, m.blasterY);
+            ctx.lineTo(currentX, m.plateY);
+            ctx.stroke();
+          } else {
+            // Weak red beam fizzle
+            ctx.strokeStyle = `rgba(239, 68, 68, ${0.75 * simState.beamFade})`;
+            ctx.lineWidth = 6;
+            ctx.setLineDash([10, 6]);
+            ctx.beginPath();
+            ctx.moveTo(startX, m.blasterY);
+            ctx.lineTo(currentX, m.plateY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          ctx.restore();
+        }
+
+        // 3. Draw Photosensitive Metal Plate
+        ctx.save();
+        ctx.translate(m.plateX, m.plateY);
+        // Back plate base
+        const plateGrad = ctx.createLinearGradient(-10, -m.plateH / 2, 10, m.plateH / 2);
+        plateGrad.addColorStop(0, '#475569');
+        plateGrad.addColorStop(0.5, '#94A3B8');
+        plateGrad.addColorStop(1, '#334155');
+        ctx.fillStyle = plateGrad;
+        ctx.beginPath();
+        ctx.roundRect(-8, -m.plateH / 2, 16, m.plateH, 6);
+        ctx.fill();
+
+        // Glow edge on hit
+        if (simState.plateFlash > 0) {
+          ctx.strokeStyle = simState.beamType === 'correct'
+            ? `rgba(6, 182, 212, ${simState.plateFlash})`
+            : `rgba(239, 68, 68, ${simState.plateFlash})`;
+          ctx.lineWidth = 4;
+          ctx.shadowBlur = 18;
+          ctx.shadowColor = simState.beamType === 'correct' ? '#06B6D4' : '#EF4444';
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Plate Label
+        ctx.fillStyle = '#E2E8F0';
+        ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Kim loại nhạy sáng', m.plateX, m.plateY + m.plateH / 2 + 22);
+
+        // 4. Draw Photon Blaster (Left)
+        ctx.save();
+        ctx.translate(m.blasterX - simState.recoil, m.blasterY);
+        // Blaster body
+        const bGrad = ctx.createLinearGradient(-28, -18, 30, 18);
+        bGrad.addColorStop(0, '#1E293B');
+        bGrad.addColorStop(0.5, '#334155');
+        bGrad.addColorStop(1, '#0F172A');
+        ctx.fillStyle = bGrad;
+        ctx.strokeStyle = '#A855F7';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-26, -16, 48, 32, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Barrel
+        ctx.fillStyle = '#0F172A';
+        ctx.strokeStyle = '#06B6D4';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(18, -9, 20, 18, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Glowing Core on Blaster
+        ctx.fillStyle = '#A855F7';
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = '#A855F7';
+        ctx.beginPath();
+        ctx.arc(-2, 0, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = '#D8B4FE';
+        ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Súng Photon', m.blasterX, m.blasterY + 42);
+
+        // 5. Draw Space Station Energy Battery (Right)
+        ctx.save();
+        const bx = m.batteryX - m.batteryW / 2;
+        const by = m.batteryY - m.batteryH / 2;
+        // Battery cap
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.roundRect(m.batteryX - m.batteryW * 0.24, by - 8, m.batteryW * 0.48, 10, 3);
+        ctx.fill();
+
+        // Battery casing
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.strokeStyle = simState.batteryDisplay >= 100 ? '#FACC15' : '#06B6D4';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, m.batteryW, m.batteryH, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        // Energy Fill Level
+        const fillRatio = Math.max(0, Math.min(1, simState.batteryDisplay / 100));
+        if (fillRatio > 0) {
+          const pad = 5;
+          const innerH = m.batteryH - pad * 2;
+          const fillH = innerH * fillRatio;
+          const fillGrad = ctx.createLinearGradient(0, by + m.batteryH - pad, 0, by + pad);
+          fillGrad.addColorStop(0, '#06B6D4');
+          fillGrad.addColorStop(0.55, '#10B981');
+          fillGrad.addColorStop(1, '#FACC15');
+          ctx.fillStyle = fillGrad;
+          ctx.shadowBlur = 14;
+          ctx.shadowColor = fillRatio > 0.7 ? '#FACC15' : '#06B6D4';
+          ctx.beginPath();
+          ctx.roundRect(bx + pad, by + m.batteryH - pad - fillH, m.batteryW - pad * 2, fillH, 7);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+
+        // Percentage Text inside Battery
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 16px "Space Grotesk", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${Math.round(simState.batteryDisplay)}%`, m.batteryX, m.batteryY);
+        ctx.restore();
+
+        ctx.fillStyle = '#FDE047';
+        ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Pin Trạm', m.batteryX, m.batteryY + m.batteryH / 2 + 22);
+
+        // 6. Animate Flying Electrons along quadratic bezier arc
+        for (let i = simState.electrons.length - 1; i >= 0; i--) {
+          const e = simState.electrons[i];
+          e.t += e.speed;
+          if (e.t < 0) continue;
+          if (e.t >= 1) {
+            spawnParticles(e.endX, e.endY, '#FACC15', 4);
+            simState.electrons.splice(i, 1);
+            continue;
+          }
+          const inv = 1 - e.t;
+          const ex = inv * inv * e.startX + 2 * inv * e.t * e.ctrlX + e.t * e.t * e.endX;
+          const ey = inv * inv * e.startY + 2 * inv * e.t * e.ctrlY + e.t * e.t * e.endY;
+
+          ctx.save();
+          ctx.fillStyle = '#38BDF8';
+          ctx.shadowBlur = 12;
+          ctx.shadowColor = '#06B6D4';
+          ctx.beginPath();
+          ctx.arc(ex, ey, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(ex, ey, 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 7. Animate Explosion Particles
+        for (let i = simState.particles.length - 1; i >= 0; i--) {
+          const p = simState.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) {
+            simState.particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      /* ---------------------------------------------------------
+         5. QUIZ GAME STATE & UI LOGIC
+      --------------------------------------------------------- */
+      const appShell = document.getElementById('app-shell');
+      const screenStart = document.getElementById('screen-start');
+      const screenGame = document.getElementById('screen-game');
+      const screenEnd = document.getElementById('screen-end');
+      const hudStats = document.getElementById('hud-stats');
+      const hudQuestion = document.getElementById('hud-question');
+      const hudScore = document.getElementById('hud-score');
+      const hudEnergy = document.getElementById('hud-energy');
+      const progressBarFill = document.getElementById('progress-bar-fill');
+      const questionText = document.getElementById('question-text');
+      const answersGrid = document.getElementById('answers-grid');
+      const feedbackOverlay = document.getElementById('feedback-overlay');
+      const feedbackIcon = document.getElementById('feedback-icon');
+      const feedbackTitle = document.getElementById('feedback-title');
+      const feedbackText = document.getElementById('feedback-text');
+      const btnNextLabel = document.getElementById('btn-next-label');
+      const simStatusBadge = document.getElementById('sim-status-badge');
+
+      const LETTERS = ['A', 'B', 'C', 'D'];
+      let currentQuestions = [];
+      let currentIndex = 0;
+      let score = 0;
+      let answered = false;
+
+      function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function prepareQuestions() {
+        currentQuestions = RAW_QUESTIONS.map((item) => {
+          const options = shuffle([
+            { text: item.correct, isCorrect: true },
+            ...item.wrong.map((w) => ({ text: w, isCorrect: false }))
+          ]);
+          return {
+            q: item.q,
+            options,
+            explanation: item.explanation
+          };
+        });
+      }
+
+      function updateHUD() {
+        const energyPct = Math.round((score / currentQuestions.length) * 100);
+        hudQuestion.textContent = `${Math.min(currentIndex + 1, currentQuestions.length)}/${currentQuestions.length}`;
+        hudScore.textContent = `${score}`;
+        hudEnergy.textContent = `${energyPct}%`;
+        simState.batteryTarget = energyPct;
+        progressBarFill.style.width = `${((currentIndex + 1) / currentQuestions.length) * 100}%`;
+      }
+
+      function renderQuestion() {
+        answered = false;
+        feedbackOverlay.classList.add('hidden');
+        simStatusBadge.textContent = 'Sẵn sàng khai hỏa';
+        simStatusBadge.className = 'absolute top-2.5 right-3.5 z-10 px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-900/85 border border-slate-600/50 text-slate-200 pointer-events-none transition-all';
+
+        const data = currentQuestions[currentIndex];
+        questionText.textContent = `Câu ${currentIndex + 1}: ${data.q}`;
+        answersGrid.innerHTML = '';
+
+        data.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'answer-btn w-full text-left rounded-2xl p-3.5 sm:p-4 flex items-center gap-3 sm:gap-3.5 cursor-pointer text-slate-100';
+          btn.innerHTML = `
+            <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-900/85 border border-cyan-500/40 text-cyan-300 font-display font-bold text-sm sm:text-base flex items-center justify-center shrink-0">
+              ${LETTERS[idx]}
+            </span>
+            <span class="text-[0.98rem] sm:text-[1.08rem] font-semibold leading-snug">${opt.text}</span>
+          `;
+          btn.addEventListener('click', () => handleAnswer(btn, opt.isCorrect, data));
+          answersGrid.appendChild(btn);
+        });
+
+        updateHUD();
+      }
+
+      function handleAnswer(selectedBtn, isCorrect, data) {
+        if (answered) return;
+        answered = true;
+
+        const allBtns = Array.from(answersGrid.querySelectorAll('button'));
+        allBtns.forEach((b, i) => {
+          b.disabled = true;
+          b.classList.add('cursor-default');
+          if (!isCorrect && data.options[i].isCorrect) {
+            b.classList.add('reveal-correct');
+          }
+        });
+
+        if (isCorrect) {
+          score++;
+          selectedBtn.classList.add('correct');
+          sound.playLaser(true);
+          setTimeout(() => sound.playCorrect(), 140);
+          triggerSimulation(true);
+
+          simStatusBadge.textContent = 'Kích hoạt thành công (+12.5%)';
+          simStatusBadge.className = 'absolute top-2.5 right-3.5 z-10 px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-emerald-950/90 border border-emerald-400/70 text-emerald-300 pointer-events-none';
+
+          feedbackOverlay.classList.remove('border-red-500/50');
+          feedbackOverlay.classList.add('border-emerald-400/60');
+          feedbackIcon.className = 'w-8 h-8 rounded-lg shrink-0 flex items-center justify-center mt-0.5 bg-emerald-500/20 text-emerald-300';
+          feedbackIcon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+          feedbackTitle.className = 'text-sm sm:text-base font-bold text-emerald-300 leading-snug';
+          feedbackTitle.textContent = 'Chính xác! Chùm Photon đã đánh bật electron!';
+        } else {
+          selectedBtn.classList.add('wrong');
+          sound.playLaser(false);
+          setTimeout(() => sound.playWrong(), 140);
+          triggerSimulation(false);
+
+          appShell.classList.remove('shake-active');
+          void appShell.offsetWidth; // restart animation
+          appShell.classList.add('shake-active');
+
+          simStatusBadge.textContent = 'Tia sáng quá yếu!';
+          simStatusBadge.className = 'absolute top-2.5 right-3.5 z-10 px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-red-950/90 border border-red-400/70 text-red-300 pointer-events-none';
+
+          feedbackOverlay.classList.remove('border-emerald-400/60');
+          feedbackOverlay.classList.add('border-red-500/50');
+          feedbackIcon.className = 'w-8 h-8 rounded-lg shrink-0 flex items-center justify-center mt-0.5 bg-red-500/20 text-red-300';
+          feedbackIcon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+          feedbackTitle.className = 'text-sm sm:text-base font-bold text-red-300 leading-snug';
+          feedbackTitle.textContent = 'Chưa chính xác! Electron chưa thoát ra được.';
+        }
+
+        feedbackText.textContent = data.explanation;
+        btnNextLabel.textContent = currentIndex < currentQuestions.length - 1 ? 'Câu tiếp theo' : 'Xem kết quả';
+        feedbackOverlay.classList.remove('hidden');
+        updateHUD();
+      }
+
+      function showEndScreen() {
+        screenGame.classList.add('hidden');
+        screenEnd.classList.remove('hidden');
+        hudStats.classList.add('hidden');
+
+        const energyPct = Math.round((score / currentQuestions.length) * 100);
+        document.getElementById('end-score').textContent = `${score}/${currentQuestions.length}`;
+        document.getElementById('end-energy').textContent = `${energyPct}%`;
+
+        let rankTitle = 'Tân Binh Trạm Vũ Trụ';
+        let rankDesc = 'Đừng nản lòng! Hãy thử lại để nắm vững bí mật của ánh sáng và nạp đầy năng lượng cho trạm nhé.';
+        if (score === 8) {
+          rankTitle = 'Bậc Thầy Lượng Tử';
+          rankDesc = 'Tuyệt đỉnh! Bạn đã đạt 100% năng lượng và thắp sáng hoàn toàn trạm vũ trụ!';
+        } else if (score >= 6) {
+          rankTitle = 'Kỹ Sư Quang Học';
+          rankDesc = 'Rất ấn tượng! Bạn hiểu rất rõ về hiệu ứng quang điện và năng lượng photon.';
+        } else if (score >= 4) {
+          rankTitle = 'Nhà Vật Lý Tập Sự';
+          rankDesc = 'Khởi đầu tốt lắm! Chỉ cần thêm một chút luyện tập là bạn sẽ làm chủ lò phản ứng.';
+        }
+
+        document.getElementById('end-rank-title').textContent = rankTitle;
+        document.getElementById('end-rank-desc').textContent = rankDesc;
+        sound.playVictory();
+      }
+
+      function startGame() {
+        sound.init();
+        score = 0;
+        currentIndex = 0;
+        simState.batteryTarget = 0;
+        simState.batteryDisplay = 0;
+        simState.electrons = [];
+        simState.particles = [];
+        simState.beamActive = false;
+
+        prepareQuestions();
+        screenStart.classList.add('hidden');
+        screenEnd.classList.add('hidden');
+        screenGame.classList.remove('hidden');
+        hudStats.classList.remove('hidden');
+
+        requestAnimationFrame(() => {
+          resizeSimCanvas();
+          renderQuestion();
+        });
+      }
+
+      /* ---------------------------------------------------------
+         6. EVENT LISTENERS & MAIN ANIMATION LOOP
+      --------------------------------------------------------- */
+      document.getElementById('btn-start').addEventListener('click', startGame);
+      document.getElementById('btn-restart').addEventListener('click', startGame);
+      document.getElementById('btn-next').addEventListener('click', () => {
+        if (currentIndex < currentQuestions.length - 1) {
+          currentIndex++;
+          renderQuestion();
+        } else {
+          showEndScreen();
+        }
+      });
+
+      document.getElementById('sound-toggle').addEventListener('click', () => {
+        sound.enabled = !sound.enabled;
+        document.getElementById('sound-icon-on').classList.toggle('hidden', !sound.enabled);
+        document.getElementById('sound-icon-off').classList.toggle('hidden', sound.enabled);
+      });
+
+      window.addEventListener('resize', () => {
+        resizeStarfield();
+        if (!screenGame.classList.contains('hidden')) {
+          resizeSimCanvas();
+        }
+      });
+
+      function animate(time) {
+        drawStarfield(time * 0.05);
+        if (!screenGame.classList.contains('hidden')) {
+          drawSimulation();
+        }
+        requestAnimationFrame(animate);
+      }
+
+      window.onload = function () {
+        resizeStarfield();
+        resizeSimCanvas();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
